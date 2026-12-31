@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Hình 3D Động Cơ Điện Một Chiều — Cảm Ứng Điện Từ &amp; Suất Phản Động</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-3: #1e293b;
+      --border: #263349;
+      --border-strong: #334155;
+      --fg: #f1f5f9;
+      --fg-muted: #94a3b8;
+      --fg-subtle: #64748b;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-fg: #042f2e;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-violet: #a855f7;
+      --accent-emerald: #10b981;
+      --accent-sky: #0ea5e9;
+      --accent-rose: #f43f5e;
+      --warn-bg: rgba(244, 63, 94, 0.14);
+      --warn-border: rgba(244, 63, 94, 0.45);
+      --warn-fg: #fda4af;
+      --gen-bg: rgba(168, 85, 247, 0.14);
+      --gen-border: rgba(168, 85, 247, 0.45);
+      --gen-fg: #e9d5ff;
+      --canvas-bg-a: #0f172a;
+      --canvas-bg-b: #080d18;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.45);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.45);
+      --label-bg: rgba(15, 23, 42, 0.86);
+      --label-border: rgba(148, 163, 184, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f0fdfa;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --fg: #0f172a;
+      --fg-muted: #475569;
+      --fg-subtle: #64748b;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --accent-amber: #d97706;
+      --accent-violet: #7c3aed;
+      --accent-emerald: #059669;
+      --accent-sky: #0284c7;
+      --accent-rose: #dc2626;
+      --warn-bg: #fef2f2;
+      --warn-border: #fca5a5;
+      --warn-fg: #991b1b;
+      --gen-bg: #f5f3ff;
+      --gen-border: #c4b5fd;
+      --gen-fg: #5b21b6;
+      --canvas-bg-a: #e8f3f4;
+      --canvas-bg-b: #d6e7ea;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+      --shadow-md: 0 8px 24px rgba(15,23,42,0.1);
+      --label-bg: rgba(255, 255, 255, 0.9);
+      --label-border: rgba(15, 23, 42, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+    .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-danger {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-fg);
+    }
+    .btn-danger:hover { filter: brightness(1.06); }
+    .btn-sm { padding: 5px 10px; min-height: 30px; font-size: 12px; }
+    .btn-icon { width: 34px; padding: 0; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.58fr) minmax(360px, 1fr);
+      gap: 14px;
+      padding: 14px 18px 18px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; padding: 10px 12px 16px; }
+      .topbar { padding: 10px 12px; }
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      min-height: 340px;
+      background: radial-gradient(circle at 50% 42%, var(--canvas-bg-a) 0%, var(--canvas-bg-b) 100%);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    @media (max-width: 1024px) { .viewport-wrap { height: 400px; } }
+    @media (max-width: 640px) { .viewport-wrap { height: 340px; } }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #glCanvas:active { cursor: grabbing; }
+
+    #labelOverlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .vec-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--label-bg);
+      border: 1px solid var(--label-border);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.15s ease;
+    }
+    .vec-label.b { color: var(--accent-sky); border-color: rgba(14,165,233,0.45); }
+    .vec-label.i { color: var(--accent-amber); border-color: rgba(245,158,11,0.45); }
+    .vec-label.f { color: var(--accent-emerald); border-color: rgba(16,185,129,0.45); }
+    .vec-label.e { color: var(--accent-violet); border-color: rgba(168,85,247,0.45); }
+    .vec-label.pole-n { color: #f87171; border-color: rgba(239,68,68,0.5); }
+    .vec-label.pole-s { color: #60a5fa; border-color: rgba(59,130,246,0.5); }
+    [data-theme="light"] .vec-label.pole-n { color: #dc2626; }
+    [data-theme="light"] .vec-label.pole-s { color: #2563eb; }
+
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--label-bg);
+      border: 1px solid var(--label-border);
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      width: fit-content;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+    .hud-dot.paused { background: var(--accent-amber); }
+    .hud-dot.stall { background: var(--accent-rose); }
+    .hud-dot.gen { background: var(--accent-violet); }
+
+    .hud-top-right {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .hud-status-banner {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      backdrop-filter: blur(8px);
+      max-width: 290px;
+      display: none;
+    }
+    .hud-status-banner.gen-banner {
+      border-color: var(--gen-border);
+      background: var(--gen-bg);
+      color: var(--gen-fg);
+    }
+    .hud-status-banner.show { display: block; }
+
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+      font-weight: 700;
+      padding-top: 0.14em;
+      line-height: 1.05;
+    }
+    .vec::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: -1px;
+      top: -0.02em;
+      height: 1.3px;
+      background: currentColor;
+    }
+    .vec::after {
+      content: "";
+      position: absolute;
+      right: -1.5px;
+      top: calc(-0.02em - 2px);
+      border: 2.5px solid transparent;
+      border-left: 3.5px solid currentColor;
+      border-right: 0;
+    }
+
+    .hud-bottom-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .hud-bottom-left {
+      font-size: 12px;
+      color: var(--fg-muted);
+      background: var(--label-bg);
+      border: 1px solid var(--label-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      max-width: 100%;
+    }
+
+    .hud-bottom-right {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+    .hud-metric {
+      background: var(--label-bg);
+      border: 1px solid var(--label-border);
+      backdrop-filter: blur(8px);
+      border-radius: 8px;
+      padding: 5px 9px;
+      min-width: 78px;
+      pointer-events: none;
+    }
+    .hud-metric .k { font-size: 11.5px; color: var(--fg-muted); display: block; line-height: 1.1; }
+    .hud-metric .v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; display: block; margin-top: 2px; }
+    @media (max-width: 900px) {
+      .hud-bottom-left { display: none; }
+      .hud-metric { min-width: 66px; padding: 4px 7px; }
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .explode-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .explode-control label {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--primary);
+      min-width: 40px;
+      text-align: right;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      outline: none;
+      cursor: pointer;
+      min-width: 80px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+      cursor: pointer;
+    }
+
+    .vec-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip-toggle .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .chip-toggle.on {
+      border-color: var(--fg-muted);
+      background: var(--surface-3);
+    }
+    .chip-toggle.on[data-vec="b"] { border-color: var(--accent-sky); color: var(--accent-sky); background: rgba(14,165,233,0.12); }
+    .chip-toggle.on[data-vec="i"] { border-color: var(--accent-amber); color: var(--accent-amber); background: rgba(245,158,11,0.12); }
+    .chip-toggle.on[data-vec="f"] { border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16,185,129,0.12); }
+    .chip-toggle.on[data-vec="e"] { border-color: var(--accent-violet); color: var(--accent-violet); background: rgba(168,85,247,0.12); }
+    .chip-toggle:not(.on) { opacity: 0.6; }
+
+    .part-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .part-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .part-chip:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    .part-chip.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .tab-btn {
+      padding: 11px 8px;
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .tab-btn:hover { color: var(--fg); background: var(--surface-3); }
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--surface);
+      border-bottom-color: var(--primary);
+    }
+    .tab-panel {
+      display: none;
+      padding: 14px;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .tab-panel.active { display: flex; }
+
+    .section-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fg);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin: 0;
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .param-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .param-head label { font-weight: 600; color: var(--fg); }
+    .param-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .scope-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    #scopeCanvas {
+      width: 100%;
+      height: 155px;
+      display: block;
+    }
+    .scope-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .scope-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .line-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .power-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+    }
+    .power-mech { background: var(--accent-emerald); height: 100%; transition: width 0.12s linear; }
+    .power-heat { background: var(--accent-rose); height: 100%; transition: width 0.12s linear; }
+    .power-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 12px;
+    }
+    .stat-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .stat-mini .sk { color: var(--fg-muted); font-size: 11.5px; display: block; }
+    .stat-mini .sv { font-weight: 700; font-variant-numeric: tabular-nums; display: block; margin-top: 2px; }
+
+    /* Part Cards in Tab 2 */
+    .part-detail-card {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .part-detail-card h3 { margin: 0; font-size: 14px; }
+    .part-detail-card p { margin: 0; font-size: 12.5px; color: var(--fg); line-height: 1.5; }
+    .part-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .meta-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-weight: 600;
+    }
+    .part-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .part-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .part-item:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .part-item.active { border-color: var(--primary); background: var(--primary-soft); }
+    .part-item-title { font-weight: 700; font-size: 12.5px; }
+    .part-item-sub { font-size: 11.5px; color: var(--fg-muted); }
+
+    /* Theory Tab */
+    .formula-live {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-violet);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+    .theory-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .theory-card h3 {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .badge-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .theory-card p, .theory-card li {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--fg-muted);
+      line-height: 1.55;
+    }
+    .theory-card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .theory-card strong { color: var(--fg); }
+    .theory-eq {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--fg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="7"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          <path d="M10 12l2-3 2 3-2 3z"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>Động Cơ Điện Một Chiều (3D Tách Rời)</h1>
+        <p>Mô phỏng cấu tạo, cảm ứng điện từ Faraday–Lenz &amp; suất phản động &#8496;<sub>p</sub></p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnToggleExplode" class="btn btn-primary" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <span id="txtToggleExplode">Tách rời</span>
+      </button>
+      <button id="btnToggleHousing" class="btn btn-active" type="button" title="Ẩn/hiện vỏ máy và nắp bích">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="txtToggleHousing">Vỏ máy</span>
+      </button>
+      <button id="btnResetCam" class="btn" type="button" title="Đưa góc nhìn về mặc định">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Góc nhìn</span>
+      </button>
+      <button id="btnTheme" class="btn btn-icon" type="button" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left 3D Stage -->
+    <section class="stage-card" aria-label="Khung mô hình 3D động cơ điện">
+      <div class="viewport-wrap" id="viewportWrap">
+        <canvas id="glCanvas" aria-label="Mô hình 3D WebGL động cơ điện một chiều có thể xoay, phóng to và tách rời"></canvas>
+        <div id="labelOverlay" aria-hidden="true"></div>
+
+        <div class="hud-top-left">
+          <div class="hud-pill">
+            <span class="hud-dot" id="statusDot"></span>
+            <span id="statusText">Đang quay ổn định</span>
+          </div>
+          <div class="hud-pill" id="selectedPill" style="display:none;">
+            <span style="color:var(--primary)">Đang chọn:</span>
+            <span id="selectedPillName"></span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="hud-status-banner" id="stallBanner">
+            Cảnh báo kẹt trục: &#969; = 0 nên &#8496;<sub>p</sub> = 0 V. Dòng tăng vọt tới U/R, cuộn dây nóng lên nhanh!
+          </div>
+          <div class="hud-status-banner gen-banner" id="genBanner">
+            Chế độ máy phát (&#8496;<sub>p</sub> &gt; U): cảm ứng điện từ đẩy dòng ngược lại nguồn!
+          </div>
+        </div>
+
+        <div class="hud-bottom-bar">
+          <div class="hud-bottom-left">Kéo xoay &middot; Cuộn zoom &middot; Nhấp linh kiện để xem chi tiết</div>
+          <div class="hud-bottom-right">
+            <div class="hud-metric">
+              <span class="k">Tốc độ (n)</span>
+              <span class="v" id="hudRpm">0 vòng/ph</span>
+            </div>
+            <div class="hud-metric">
+              <span class="k">Suất p.động &#8496;<sub>p</sub></span>
+              <span class="v" style="color:var(--accent-violet)" id="hudEp">0.00 V</span>
+            </div>
+            <div class="hud-metric">
+              <span class="k">Dòng điện I</span>
+              <span class="v" style="color:var(--accent-amber)" id="hudI">0.00 A</span>
+            </div>
+            <div class="hud-metric">
+              <span class="k">Hiệu suất &#951;</span>
+              <span class="v" style="color:var(--accent-emerald)" id="hudEff">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-toolbar">
+        <div class="toolbar-row">
+          <div class="explode-control">
+            <label for="explodeSlider">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              Tách rời linh kiện
+            </label>
+            <input id="explodeSlider" type="range" min="0" max="100" value="0" />
+            <span class="slider-val" id="explodeVal">0%</span>
+          </div>
+
+          <div class="vec-toggles" role="group" aria-label="Bật tắt vector vật lý">
+            <button class="chip-toggle on" data-vec="b" type="button"><span class="swatch" style="background:var(--accent-sky)"></span>Từ trường <span class="vec">B</span></button>
+            <button class="chip-toggle on" data-vec="i" type="button"><span class="swatch" style="background:var(--accent-amber)"></span>Dòng I</button>
+            <button class="chip-toggle on" data-vec="f" type="button"><span class="swatch" style="background:var(--accent-emerald)"></span>Lực <span class="vec">F</span></button>
+            <button class="chip-toggle on" data-vec="e" type="button"><span class="swatch" style="background:var(--accent-violet)"></span>Suất p.đ &#8496;<sub>p</sub></button>
+          </div>
+        </div>
+
+        <div class="part-strip" id="partStrip" role="list" aria-label="Danh sách 8 bộ phận động cơ"></div>
+      </div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector" aria-label="Bảng điều khiển và lý thuyết vật lý">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="controls" type="button">Thí nghiệm &amp; Đồ thị</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="parts" type="button">Cấu tạo 3D</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="theory" type="button">Cảm ứng &amp; &#8496;<sub>p</sub></button>
+      </div>
+
+      <!-- TAB 1: Controls & Oscilloscope -->
+      <div class="tab-panel active" id="tab-controls" role="tabpanel">
+        <div class="section-box">
+          <h2 class="section-title">Thông số nguồn &amp; tải</h2>
+
+          <div class="param-row">
+            <div class="param-head"><label for="slU">Điện áp nguồn (U)</label><span class="param-val" id="valU">12.0 V</span></div>
+            <input id="slU" type="range" min="0" max="24" step="0.5" value="12" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-head"><label for="slB">Cảm ứng từ (B)</label><span class="param-val" id="valB">0.80 T</span></div>
+            <input id="slB" type="range" min="0.2" max="1.5" step="0.05" value="0.8" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-head"><label for="slLoad">Momen tải cản (M<sub>tải</sub>)</label><span class="param-val" id="valLoad">0.08 N&middot;m</span></div>
+            <input id="slLoad" type="range" min="0" max="0.4" step="0.01" value="0.08" />
+          </div>
+
+          <div class="param-row">
+            <div class="param-head"><label for="slR">Điện trở phần ứng (R)</label><span class="param-val" id="valR">1.5 &Omega;</span></div>
+            <input id="slR" type="range" min="0.5" max="5" step="0.1" value="1.5" />
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h2 class="section-title">Chế độ thí nghiệm nhanh</h2>
+          <div class="exp-grid">
+            <button id="btnRestart" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Khởi động (&#969;=0)
+            </button>
+            <button id="btnStall" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span id="txtStall">Giữ kẹt trục</span>
+            </button>
+            <button id="btnSlow" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="txtSlow">Quay chậm 0.2&times;</span>
+            </button>
+            <button id="btnPause" class="btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span id="txtPause">Tạm dừng</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h2 class="section-title">
+            <span>Dao động ký thời gian thực (8 giây)</span>
+            <span style="font-size:11.5px; color:var(--fg-muted); font-weight:600;" id="scopeOmega">&#969; = 0 rad/s</span>
+          </h2>
+          <div class="scope-wrap">
+            <canvas id="scopeCanvas" aria-label="Đồ thị U, suất phản động Ep và dòng điện I theo thời gian"></canvas>
+            <div class="scope-legend">
+              <span><i class="line-swatch" style="background:var(--fg-muted); border-top:2px dashed var(--fg-muted); height:0;"></i>U (V)</span>
+              <span><i class="line-swatch" style="background:var(--accent-violet)"></i>&#8496;<sub>p</sub> (V)</span>
+              <span><i class="line-swatch" style="background:var(--accent-amber)"></i>I (A)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h2 class="section-title">
+            <span>Cân bằng công suất: UI = &#8496;<sub>p</sub>I + I&sup2;R</span>
+            <span id="powerTotal" style="color:var(--primary); font-variant-numeric:tabular-nums;">0.0 W</span>
+          </h2>
+          <div class="power-bar" role="img" aria-label="Tỷ lệ công suất cơ năng và tỏa nhiệt">
+            <div class="power-mech" id="barMech" style="width:50%"></div>
+            <div class="power-heat" id="barHeat" style="width:50%"></div>
+          </div>
+          <div class="power-stats">
+            <div class="stat-mini"><span class="sk">Điện (UI)</span><span class="sv" id="statPe">0.0 W</span></div>
+            <div class="stat-mini"><span class="sk">Cơ (&#8496;<sub>p</sub>I)</span><span class="sv" style="color:var(--accent-emerald)" id="statPm">0.0 W</span></div>
+            <div class="stat-mini"><span class="sk">Nhiệt (I&sup2;R)</span><span class="sv" style="color:var(--accent-rose)" id="statPh">0.0 W</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 3D Parts -->
+      <div class="tab-panel" id="tab-parts" role="tabpanel">
+        <div class="part-detail-card" id="partDetailCard">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <h3 id="pdTitle">Tổng quan 8 bộ phận động cơ</h3>
+            <button id="btnClearSelect" class="btn btn-sm" type="button" style="display:none;">Bỏ chọn</button>
+          </div>
+          <p id="pdDesc">Nhấp trực tiếp vào bất kỳ chi tiết nào trên mô hình 3D (hoặc danh sách bên dưới) để làm nổi bật, xem vật liệu và vai trò điện từ của bộ phận đó.</p>
+          <div class="part-meta" id="pdMeta"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="pdActions" hidden>
+            <button id="btnIsolatePart" class="btn btn-sm" type="button">Cô lập bộ phận</button>
+            <button id="btnDetachPart" class="btn btn-sm" type="button">Tách riêng bộ phận</button>
+          </div>
+        </div>
+
+        <div class="part-list" id="partList"></div>
+      </div>
+
+      <!-- TAB 3: Physics Deep Dive -->
+      <div class="tab-panel" id="tab-theory" role="tabpanel">
+        <div class="section-box">
+          <h2 class="section-title">Phương trình đang chạy trực tiếp</h2>
+          <div class="formula-live" id="liveFormula">
+            k&#934; = k&#8320;&middot;B = 0.060 V&middot;s/rad<br />
+            &#8496;<sub>p</sub> = k&#934;&middot;&#969; = 0.00 V<br />
+            I = (U &minus; &#8496;<sub>p</sub>) / R = 0.00 A<br />
+            M<sub>điện</sub> = k&#934;&middot;I = 0.000 N&middot;m
+          </div>
+        </div>
+
+        <div class="theory-card">
+          <h3><span class="badge-num">1</span> Lực từ Lorentz &amp; Cổ góp điện</h3>
+          <p>Dòng điện <strong>I</strong> chạy qua hai cạnh tích cực <strong>AB</strong> và <strong>CD</strong> đặt trong từ trường đều <span class="vec">B</span> (từ cực N sang cực S) chịu ngẫu lực từ:</p>
+          <div><span class="theory-eq"><span class="vec">F</span> = I&middot;(<span class="vec">l</span> &times; <span class="vec">B</span>)</span> &nbsp; <span class="theory-eq">M<sub>điện</sub> = k&#934;&middot;I</span></div>
+          <p>Khi khung dây đi qua mặt phẳng trung tính (vuông góc <span class="vec">B</span>), <strong>cổ góp điện 2 bán khuyên</strong> trượt qua hai chổi than cố định và <strong>đảo chiều dòng điện trong khung dây</strong>. Nhờ vậy, cạnh nằm gần cực N luôn chịu lực hướng xuống (&minus;y) và cạnh gần cực S luôn hướng lên (+y), giữ cho momen quay cùng chiều liên tục.</p>
+        </div>
+
+        <div class="theory-card">
+          <h3><span class="badge-num">2</span> Hiện tượng cảm ứng điện từ ngay trong động cơ</h3>
+          <p>Khi rotor quay trong từ trường, từ thông gửi qua khung dây biến thiên tuần hoàn theo góc quay &#952;(t):</p>
+          <div><span class="theory-eq">&#934;(t) = N&middot;B&middot;S&middot;cos(&#969;t)</span> &nbsp; <span class="theory-eq">e<sub>c</sub> = &minus;d&#934;/dt = NBS&#969;&middot;sin(&#969;t)</span></div>
+          <p>Theo <strong>định luật Faraday–Lenz</strong>, ngay trong cuộn dây động cơ đồng thời sinh ra một <strong>suất điện động cảm ứng</strong> có xu hướng <em>chống lại dòng điện nguồn</em> đang làm nó quay. Vì thế, một động cơ điện khi quay luôn hoạt động song song như một máy phát điện!</p>
+        </div>
+
+        <div class="theory-card">
+          <h3><span class="badge-num">3</span> Suất phản động (&#8496;<sub>p</sub>) &amp; Hệ quả thực tế</h3>
+          <p>Sau khi chỉnh lưu qua cổ góp, giá trị trung bình của suất điện động cảm ứng chống lại nguồn gọi là <strong>suất phản động</strong> (Back-EMF): <span class="theory-eq">&#8496;<sub>p</sub> = k&#934;&middot;&#969;</span>.</p>
+          <ul>
+            <li><strong>Lúc khởi động (&#969; = 0):</strong> &#8496;<sub>p</sub> = 0 nên dòng điện đạt cực đại <span class="theory-eq">I<sub>kđ</sub> = U/R</span>. Bấm <em>&ldquo;Khởi động (&#969;=0)&rdquo;</em> để thấy xung dòng nhọn trên đồ thị!</li>
+            <li><strong>Cơ chế tự điều chỉnh tải:</strong> Tăng M<sub>tải</sub> &rarr; tốc độ &#969; giảm &rarr; &#8496;<sub>p</sub> giảm &rarr; I tăng &rarr; M<sub>điện</sub> tự tăng để thắng tải.</li>
+            <li><strong>Vì sao kẹt trục cháy động cơ?</strong> Khi rotor bị giữ cứng (&#969; = 0), &#8496;<sub>p</sub> = 0, toàn bộ công suất nguồn biến thành nhiệt lượng <span class="theory-eq">P<sub>nhiệt</sub> = U&sup2;/R</span>. Thử nút <em>&ldquo;Giữ kẹt trục&rdquo;</em> để quan sát cuộn dây đỏ nóng!</li>
+            <li><strong>Chế độ máy phát (&#8496;<sub>p</sub> &gt; U):</strong> Kéo giảm nhanh U khi rotor đang quay tít, dòng I đổi dấu (&lt; 0), năng lượng cơ học trả ngược về nguồn (hãm tái sinh).</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. MATH UTILITIES (Vec3 + Mat4)
+     ========================================================= */
+  const V3 = {
+    add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+    mul: (a, s) => [a[0]*s, a[1]*s, a[2]*s],
+    dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+    cross: (a, b) => [
+      a[1]*b[2] - a[2]*b[1],
+      a[2]*b[0] - a[0]*b[2],
+      a[0]*b[1] - a[1]*b[0]
+    ],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/l, a[1]/l, a[2]/l];
+    }
+  };
+
+  const M4 = {
+    identity: () => new Float32Array([
+      1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1
+    ]),
+    multiply(a, b, out = new Float32Array(16)) {
+      const a00=a[0],a01=a[1],a02=a[2],a03=a[3];
+      const a10=a[4],a11=a[5],a12=a[6],a13=a[7];
+      const a20=a[8],a21=a[9],a22=a[10],a23=a[11];
+      const a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+      for (let i = 0; i < 4; i++) {
+        const b0=b[i*4], b1=b[i*4+1], b2=b[i*4+2], b3=b[i*4+3];
+        out[i*4]   = b0*a00 + b1*a10 + b2*a20 + b3*a30;
+        out[i*4+1] = b0*a01 + b1*a11 + b2*a21 + b3*a31;
+        out[i*4+2] = b0*a02 + b1*a12 + b2*a22 + b3*a32;
+        out[i*4+3] = b0*a03 + b1*a13 + b2*a23 + b3*a33;
+      }
+      return out;
+    },
+    perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f/aspect,0,0,0,
+        0,f,0,0,
+        0,0,(far+near)*nf,-1,
+        0,0,(2*far*near)*nf,0
+      ]);
+    },
+    lookAt(eye, target, up) {
+      const z = V3.norm(V3.sub(eye, target));
+      const x = V3.norm(V3.cross(up, z));
+      const y = V3.cross(z, x);
+      return new Float32Array([
+        x[0], y[0], z[0], 0,
+        x[1], y[1], z[1], 0,
+        x[2], y[2], z[2], 0,
+        -V3.dot(x, eye), -V3.dot(y, eye), -V3.dot(z, eye), 1
+      ]);
+    },
+    translate(tx, ty, tz) {
+      return new Float32Array([
+        1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1
+      ]);
+    },
+    rotateZ(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1
+      ]);
+    },
+    fromBasis(origin, xAxis, yAxis, zAxis, scale = [1,1,1]) {
+      return new Float32Array([
+        xAxis[0]*scale[0], xAxis[1]*scale[0], xAxis[2]*scale[0], 0,
+        yAxis[0]*scale[1], yAxis[1]*scale[1], yAxis[2]*scale[1], 0,
+        zAxis[0]*scale[2], zAxis[1]*scale[2], zAxis[2]*scale[2], 0,
+        origin[0], origin[1], origin[2], 1
+      ]);
+    },
+    normalMat3(m) {
+      // Upper-left 3x3 inverse transpose (supports uniform/non-uniform scale)
+      const a00=m[0],a01=m[1],a02=m[2];
+      const a10=m[4],a11=m[5],a12=m[6];
+      const a20=m[8],a21=m[9],a22=m[10];
+      const b01 = a22*a11 - a12*a21;
+      const b11 = -a22*a10 + a12*a20;
+      const b21 = a21*a10 - a11*a20;
+      let det = a00*b01 + a01*b11 + a02*b21;
+      if (Math.abs(det) < 1e-8) return new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+      det = 1 / det;
+      return new Float32Array([
+        b01*det, b11*det, b21*det,
+        (-a22*a01 + a02*a21)*det, (a22*a00 - a02*a20)*det, (-a21*a00 + a01*a20)*det,
+        (a12*a01 - a02*a11)*det, (-a12*a00 + a02*a10)*det, (a11*a00 - a01*a10)*det
+      ]);
+    },
+    transformPoint(m, p) {
+      return [
+        m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12],
+        m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13],
+        m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]
+      ];
+    },
+    projectToScreen(vp, p, w, h) {
+      const x = vp[0]*p[0] + vp[4]*p[1] + vp[8]*p[2] + vp[12];
+      const y = vp[1]*p[0] + vp[5]*p[1] + vp[9]*p[2] + vp[13];
+      const z = vp[2]*p[0] + vp[6]*p[1] + vp[10]*p[2] + vp[14];
+      const cw = vp[3]*p[0] + vp[7]*p[1] + vp[11]*p[2] + vp[15];
+      if (cw <= 0.001) return null;
+      const ndcX = x / cw, ndcY = y / cw, ndcZ = z / cw;
+      if (ndcZ < -1 || ndcZ > 1) return null;
+      return [(ndcX * 0.5 + 0.5) * w, (0.5 - ndcY * 0.5) * h, ndcZ];
+    },
+    invert(m) {
+      const out = new Float32Array(16);
+      const a00=m[0],a01=m[1],a02=m[2],a03=m[3],a10=m[4],a11=m[5],a12=m[6],a13=m[7];
+      const a20=m[8],a21=m[9],a22=m[10],a23=m[11],a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+      const b00=a00*a11-a01*a10, b01=a00*a12-a02*a10, b02=a00*a13-a03*a10, b03=a01*a12-a02*a11;
+      const b04=a01*a13-a03*a11, b05=a02*a13-a03*a12, b06=a20*a31-a21*a30, b07=a20*a32-a22*a30;
+      const b08=a20*a33-a23*a30, b09=a21*a32-a22*a31, b10=a21*a33-a23*a31, b11=a22*a33-a23*a32;
+      let det = b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06;
+      if (!det) return null;
+      det = 1 / det;
+      out[0]=(a11*b11-a12*b10+a13*b09)*det; out[1]=(a02*b10-a01*b11-a03*b09)*det;
+      out[2]=(a31*b05-a32*b04+a33*b03)*det; out[3]=(a22*b04-a21*b05-a23*b03)*det;
+      out[4]=(a12*b08-a10*b11-a13*b07)*det; out[5]=(a00*b11-a02*b08+a03*b07)*det;
+      out[6]=(a32*b02-a30*b05-a33*b01)*det; out[7]=(a20*b05-a22*b02+a23*b01)*det;
+      out[8]=(a10*b10-a11*b08+a13*b06)*det; out[9]=(a01*b08-a00*b10-a03*b06)*det;
+      out[10]=(a30*b04-a31*b02+a33*b00)*det; out[11]=(a21*b02-a20*b04-a23*b00)*det;
+      out[12]=(a11*b07-a10*b09-a12*b06)*det; out[13]=(a00*b09-a01*b07+a02*b06)*det;
+      out[14]=(a31*b01-a30*b03-a32*b00)*det; out[15]=(a20*b03-a21*b01+a22*b00)*det;
+      return out;
+    }
+  };
+
+  /* =========================================================
+     2. MESH BUILDER (Procedural Solid Primitives)
+     ========================================================= */
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  class MeshBuilder {
+    constructor() {
+      this.pos = [];
+      this.norm = [];
+      this.col = [];
+      this.idx = [];
+      this.min = [Infinity, Infinity, Infinity];
+      this.max = [-Infinity, -Infinity, -Infinity];
+    }
+    _pushV(p, n, c) {
+      const i = this.pos.length / 3;
+      this.pos.push(p[0], p[1], p[2]);
+      this.norm.push(n[0], n[1], n[2]);
+      this.col.push(c[0], c[1], c[2]);
+      if (p[0] < this.min[0]) this.min[0] = p[0];
+      if (p[1] < this.min[1]) this.min[1] = p[1];
+      if (p[2] < this.min[2]) this.min[2] = p[2];
+      if (p[0] > this.max[0]) this.max[0] = p[0];
+      if (p[1] > this.max[1]) this.max[1] = p[1];
+      if (p[2] > this.max[2]) this.max[2] = p[2];
+      return i;
+    }
+    _tri(a, b, c) { this.idx.push(a, b, c); }
+    _quad(a, b, c, d) { this.idx.push(a, b, c, a, c, d); }
+
+    addBox(cx, cy, cz, sx, sy, sz, color) {
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+      const faces = [
+        { n: [1,0,0],  p: [[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]] },
+        { n: [-1,0,0], p: [[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]] },
+        { n: [0,1,0],  p: [[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz],[-hx,hy,-hz]] },
+        { n: [0,-1,0], p: [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]] },
+        { n: [0,0,1],  p: [[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]] },
+        { n: [0,0,-1], p: [[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]] }
+      ];
+      for (const f of faces) {
+        const ids = f.p.map(v => this._pushV([cx+v[0], cy+v[1], cz+v[2]], f.n, c));
+        this._quad(ids[0], ids[1], ids[2], ids[3]);
+      }
+    }
+
+    addCylinderZ(z0, z1, r0, r1, segs, color, caps = true) {
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const slope = (r0 - r1) / (z1 - z0 || 1);
+      const start = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const n = V3.norm([ca, sa, slope]);
+        this._pushV([r0*ca, r0*sa, z0], n, c);
+        this._pushV([r1*ca, r1*sa, z1], n, c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = start + i * 2;
+        this._quad(k, k+2, k+3, k+1);
+      }
+      if (caps && r0 > 0) {
+        const ctr = this._pushV([0, 0, z0], [0, 0, -1], c);
+        const ring = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          ring.push(this._pushV([r0*Math.cos(a), r0*Math.sin(a), z0], [0, 0, -1], c));
+        }
+        for (let i = 0; i < segs; i++) this._tri(ctr, ring[i+1], ring[i]);
+      }
+      if (caps && r1 > 0) {
+        const ctr = this._pushV([0, 0, z1], [0, 0, 1], c);
+        const ring = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          ring.push(this._pushV([r1*Math.cos(a), r1*Math.sin(a), z1], [0, 0, 1], c));
+        }
+        for (let i = 0; i < segs; i++) this._tri(ctr, ring[i], ring[i+1]);
+      }
+    }
+
+    addTubeArcZ(z0, z1, rIn, rOut, a0, a1, segs, color, cutColor = null) {
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const cc = cutColor ? (typeof cutColor === 'string' ? hexToRgb(cutColor) : cutColor) : c;
+      // Outer surface
+      const oStart = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + (i / segs) * (a1 - a0);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this._pushV([rOut*ca, rOut*sa, z0], [ca, sa, 0], c);
+        this._pushV([rOut*ca, rOut*sa, z1], [ca, sa, 0], c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = oStart + i * 2;
+        this._quad(k, k+2, k+3, k+1);
+      }
+      // Inner surface
+      const iStart = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + (i / segs) * (a1 - a0);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this._pushV([rIn*ca, rIn*sa, z0], [-ca, -sa, 0], c);
+        this._pushV([rIn*ca, rIn*sa, z1], [-ca, -sa, 0], c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = iStart + i * 2;
+        this._quad(k, k+1, k+3, k+2);
+      }
+      // Front & Back rings
+      const fStart = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + (i / segs) * (a1 - a0);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this._pushV([rIn*ca, rIn*sa, z1], [0, 0, 1], c);
+        this._pushV([rOut*ca, rOut*sa, z1], [0, 0, 1], c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = fStart + i * 2;
+        this._quad(k, k+1, k+3, k+2);
+      }
+      const bStart = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + (i / segs) * (a1 - a0);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this._pushV([rIn*ca, rIn*sa, z0], [0, 0, -1], c);
+        this._pushV([rOut*ca, rOut*sa, z0], [0, 0, -1], c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = bStart + i * 2;
+        this._quad(k, k+2, k+3, k+1);
+      }
+      // Cut end caps if not full circle
+      if (Math.abs((a1 - a0) - Math.PI * 2) > 0.01) {
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const n0 = [s0, -c0, 0];
+        const p0 = [
+          this._pushV([rIn*c0, rIn*s0, z0], n0, cc),
+          this._pushV([rOut*c0, rOut*s0, z0], n0, cc),
+          this._pushV([rOut*c0, rOut*s0, z1], n0, cc),
+          this._pushV([rIn*c0, rIn*s0, z1], n0, cc)
+        ];
+        this._quad(p0[0], p0[1], p0[2], p0[3]);
+
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const n1 = [-s1, c1, 0];
+        const p1 = [
+          this._pushV([rIn*c1, rIn*s1, z0], n1, cc),
+          this._pushV([rIn*c1, rIn*s1, z1], n1, cc),
+          this._pushV([rOut*c1, rOut*s1, z1], n1, cc),
+          this._pushV([rOut*c1, rOut*s1, z0], n1, cc)
+        ];
+        this._quad(p1[0], p1[1], p1[2], p1[3]);
+      }
+    }
+
+    addSphere(cx, cy, cz, r, latSegs, lonSegs, color) {
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const start = this.pos.length / 3;
+      for (let i = 0; i <= latSegs; i++) {
+        const v = i / latSegs;
+        const phi = v * Math.PI;
+        for (let j = 0; j <= lonSegs; j++) {
+          const u = j / lonSegs;
+          const th = u * Math.PI * 2;
+          const nx = Math.sin(phi) * Math.cos(th);
+          const ny = Math.cos(phi);
+          const nz = Math.sin(phi) * Math.sin(th);
+          this._pushV([cx + r*nx, cy + r*ny, cz + r*nz], [nx, ny, nz], c);
+        }
+      }
+      const stride = lonSegs + 1;
+      for (let i = 0; i < latSegs; i++) {
+        for (let j = 0; j < lonSegs; j++) {
+          const a = start + i*stride + j;
+          const b = a + stride;
+          this._quad(a, a+1, b+1, b);
+        }
+      }
+    }
+
+    addTubePath(points, radius, radSegs, color, closed = false) {
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const pts = closed ? [...points, points[0]] : points;
+      const n = pts.length;
+      if (n < 2) return;
+      const rings = [];
+      let prevN = null;
+      for (let i = 0; i < n; i++) {
+        let t;
+        if (i === 0) t = V3.sub(pts[1], pts[0]);
+        else if (i === n - 1) t = V3.sub(pts[n-1], pts[n-2]);
+        else t = V3.add(V3.norm(V3.sub(pts[i], pts[i-1])), V3.norm(V3.sub(pts[i+1], pts[i])));
+        t = V3.norm(t);
+        if (!prevN) {
+          const ref = Math.abs(t[1]) < 0.9 ? [0,1,0] : [1,0,0];
+          prevN = V3.norm(V3.cross(t, ref));
+        } else {
+          // Parallel transport frame
+          const d = V3.dot(prevN, t);
+          prevN = V3.norm(V3.sub(prevN, V3.mul(t, d)));
+        }
+        const bin = V3.norm(V3.cross(t, prevN));
+        const ring = [];
+        for (let j = 0; j <= radSegs; j++) {
+          const a = (j / radSegs) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const nr = V3.add(V3.mul(prevN, ca), V3.mul(bin, sa));
+          const p = V3.add(pts[i], V3.mul(nr, radius));
+          ring.push(this._pushV(p, nr, c));
+        }
+        rings.push(ring);
+      }
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < radSegs; j++) {
+          this._quad(rings[i][j], rings[i+1][j], rings[i+1][j+1], rings[i][j+1]);
+        }
+      }
+      if (!closed) {
+        const t0 = V3.norm(V3.sub(pts[0], pts[1]));
+        const c0 = this._pushV(pts[0], t0, c);
+        for (let j = 0; j < radSegs; j++) this._tri(c0, rings[0][j+1], rings[0][j]);
+        const t1 = V3.norm(V3.sub(pts[n-1], pts[n-2]));
+        const c1 = this._pushV(pts[n-1], t1, c);
+        for (let j = 0; j < radSegs; j++) this._tri(c1, rings[n-1][j], rings[n-1][j+1]);
+      }
+    }
+
+    addArrowAlongY(shaftLen, headLen, rShaft, rHead, segs, color) {
+      // Built along +Y from 0 to shaftLen+headLen
+      const c = typeof color === 'string' ? hexToRgb(color) : color;
+      const start = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this._pushV([rShaft*ca, 0, rShaft*sa], [ca, 0, sa], c);
+        this._pushV([rShaft*ca, shaftLen, rShaft*sa], [ca, 0, sa], c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = start + i * 2;
+        this._quad(k, k+1, k+3, k+2);
+      }
+      // Shaft base cap
+      const bc = this._pushV([0, 0, 0], [0, -1, 0], c);
+      const bRing = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        bRing.push(this._pushV([rShaft*Math.cos(a), 0, rShaft*Math.sin(a)], [0, -1, 0], c));
+      }
+      for (let i = 0; i < segs; i++) this._tri(bc, bRing[i], bRing[i+1]);
+      // Head base cap
+      const hc = this._pushV([0, shaftLen, 0], [0, -1, 0], c);
+      const hRing = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        hRing.push(this._pushV([rHead*Math.cos(a), shaftLen, rHead*Math.sin(a)], [0, -1, 0], c));
+      }
+      for (let i = 0; i < segs; i++) this._tri(hc, hRing[i], hRing[i+1]);
+      // Head cone
+      const slope = rHead / headLen;
+      const tipY = shaftLen + headLen;
+      const cStart = this.pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const n = V3.norm([ca, slope, sa]);
+        this._pushV([rHead*ca, shaftLen, rHead*sa], n, c);
+        this._pushV([0, tipY, 0], n, c);
+      }
+      for (let i = 0; i < segs; i++) {
+        const k = cStart + i * 2;
+        this._tri(k, k+1, k+2);
+      }
+    }
+
+    build(gl) {
+      const makeBuf = (target, data, type) => {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(target, buf);
+        gl.bufferData(target, data, gl.STATIC_DRAW);
+        return buf;
+      };
+      return {
+        posBuf: makeBuf(gl.ARRAY_BUFFER, new Float32Array(this.pos)),
+        normBuf: makeBuf(gl.ARRAY_BUFFER, new Float32Array(this.norm)),
+        colBuf: makeBuf(gl.ARRAY_BUFFER, new Float32Array(this.col)),
+        idxBuf: makeBuf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(this.idx)),
+        count: this.idx.length,
+        min: this.min,
+        max: this.max
+      };
+    }
+  }
+
+  /* =========================================================
+     3. PART CATALOG & PROCEDURAL MOTOR GEOMETRY (8 Assemblies)
+     ========================================================= */
+  const PART_INFO = [
+    {
+      id: 'stator_housing',
+      name: 'Vỏ Stator & Đế gá',
+      short: 'Vỏ Stator',
+      group: 'Tĩnh (Stator)',
+      material: 'Gang đúc / Nhôm tản nhiệt',
+      isHousing: true,
+      desc: 'Khung vỏ cắt bổ 215° có các cánh tản nhiệt dọc trục giúp bảo vệ nam châm, giải phóng nhiệt lượng I²R và cố định toàn bộ động cơ. Cửa cắt bổ 145° cho phép quan sát trực tiếp lõi thép, khung dây và cổ góp bên trong.'
+    },
+    {
+      id: 'rear_endbell',
+      name: 'Nắp bích sau & Ổ bi',
+      short: 'Nắp sau',
+      group: 'Tĩnh (Stator)',
+      material: 'Hợp kim nhôm + Bi thép',
+      isHousing: true,
+      desc: 'Định tâm trục quay phía sau thông qua ổ bi cầu 8 bi thép giúp giảm tối đa ma sát trượt và tổn hao cơ học. Các khe thông gió hỗ trợ luồng khí làm mát cuộn dây phần ứng.'
+    },
+    {
+      id: 'magnets',
+      name: 'Nam châm Stator (N–S)',
+      short: 'Nam châm N-S',
+      group: 'Tĩnh (Stator)',
+      material: 'Ferrite / Neodymium (NdFeB)',
+      isHousing: false,
+      desc: 'Hai má cực hình cung ôm sát khe hở không khí tạo từ trường đều xuyên tâm từ cực Bắc (N, đỏ) sang cực Nam (S, xanh). Khi tách rời, hai cực nam châm tách sang hai bên theo phương ngang.'
+    },
+    {
+      id: 'rotor_core',
+      name: 'Lõi thép Rotor ghép lá',
+      short: 'Lõi Rotor',
+      group: 'Quay (Rotor)',
+      material: 'Thép kỹ thuật điện ghép lá',
+      isHousing: false,
+      desc: 'Gồm nhiều lá thép silic mỏng ghép cách điện dọc trục để dẫn từ thông cực đại qua khung dây, đồng thời cắt nhỏ và triệt tiêu dòng điện xoáy Foucault gây nóng lõi thép.'
+    },
+    {
+      id: 'armature_coil',
+      name: 'Khung dây đồng phần ứng',
+      short: 'Cuộn dây đồng',
+      group: 'Quay (Rotor)',
+      material: 'Dây đồng tráng men cách điện',
+      isHousing: false,
+      desc: 'Các vòng dây đồng đặt trong rãnh rotor gồm hai cạnh tích cực AB và CD. Vừa chịu lực từ Lorentz tạo momen quay, vừa trực tiếp xuất hiện suất điện động cảm ứng (suất phản động ℰp) chống lại dòng điện nguồn.'
+    },
+    {
+      id: 'commutator',
+      name: 'Cổ góp điện (2 bán khuyên)',
+      short: 'Cổ góp điện',
+      group: 'Quay (Rotor)',
+      material: 'Đồng thau + Phíp cách điện',
+      isHousing: false,
+      desc: 'Hai bán khuyên đồng tách rời bởi khe cách điện hẹp, quay cùng trục. Cứ mỗi nửa vòng (180°), cổ góp đảo chiều dòng điện chạy trong khung dây để momen lực từ luôn giữ một chiều duy nhất.'
+    },
+    {
+      id: 'brushes',
+      name: 'Chổi than & Giá đỡ lò xo',
+      short: 'Chổi than',
+      group: 'Tĩnh (Tiếp điện)',
+      material: 'Graphit dẫn điện + Đồng + Lò xo thép',
+      isHousing: false,
+      desc: 'Cặp khối than graphit (+) và (−) được lò xo xoắn ép nhẹ vào mặt cổ góp để đưa dòng điện một chiều từ nguồn ngoài vào rotor đang quay. Khi tách rời, cụm chổi than mở rộng sang hai bên.'
+    },
+    {
+      id: 'shaft_pulley',
+      name: 'Trục quay, Nắp trước & Puli',
+      short: 'Trục & Puli',
+      group: 'Truyền động',
+      material: 'Thép tôi + Nhôm phay rãnh',
+      isHousing: false,
+      desc: 'Trục thép truyền momen cơ học từ rotor ra puli rãnh đai (có vạch dấu cam giúp dễ quan sát tốc độ quay và chiều quay). Nắp bích trước kèm ổ bi đỡ đầu trục trước.'
+    }
+  ];
+
+  function createMotorSubmeshes(gl) {
+    const meshes = [];
+    const add = (partId, mb, opts = {}) => {
+      meshes.push({
+        partId,
+        mesh: mb.build(gl),
+        rotates: !!opts.rotates,
+        isHousing: !!opts.isHousing,
+        metallic: opts.metallic ?? 0.5,
+        roughness: opts.roughness ?? 0.38,
+        explodeVec: opts.explodeVec || [0, 0, 0],
+        isCoil: !!opts.isCoil,
+        subName: opts.subName || ''
+      });
+    };
+
+    // 1. Stator Cutaway Housing (215° arc leaving upper-front window open!)
+    {
+      const mb = new MeshBuilder();
+      // Arc from 105° to 360° (leaves top-right-front window 0°..105°? Wait: front-top is +X,+Y. Let's leave 25°..155° open so top is totally clear!)
+      // Angle 0 is +X, 90° is +Y (top), 180° is -X, 270° is -Y (bottom)
+      const a0 = 152 * Math.PI / 180;
+      const a1 = 388 * Math.PI / 180;
+      mb.addTubeArcZ(-1.35, 1.35, 1.44, 1.62, a0, a1, 36, '#334155', '#64748b');
+      // Cooling fins along bottom & sides
+      for (let i = 0; i <= 14; i++) {
+        const a = a0 + 0.08 + (i / 14) * (a1 - a0 - 0.16);
+        const cx = Math.cos(a) * 1.66, cy = Math.sin(a) * 1.66;
+        mb.addTubeArcZ(-1.18, 1.18, 1.60, 1.72, a - 0.022, a + 0.022, 2, '#475569');
+      }
+      // End lip flanges
+      mb.addTubeArcZ(-1.42, -1.28, 1.42, 1.74, a0, a1, 32, '#475569', '#64748b');
+      mb.addTubeArcZ(1.28, 1.42, 1.42, 1.74, a0, a1, 32, '#475569', '#64748b');
+      // Mounting base plate & feet
+      mb.addBox(0, -1.68, 0, 2.7, 0.22, 2.55, '#1e293b');
+      mb.addBox(-1.15, -1.52, 0, 0.36, 0.28, 2.2, '#334155');
+      mb.addBox(1.15, -1.52, 0, 0.36, 0.28, 2.2, '#334155');
+      // Corner bolts on base
+      for (const bx of [-1.15, 1.15]) {
+        for (const bz of [-0.95, 0.95]) {
+          mb.addBox(bx, -1.54, bz, 0.22, 0.08, 0.22, '#94a3b8');
+        }
+      }
+      // Side terminal box (left bottom-rear)
+      mb.addBox(-1.62, -0.78, -0.15, 0.42, 0.56, 0.72, '#475569');
+      mb.addBox(-1.82, -0.78, -0.15, 0.08, 0.60, 0.76, '#64748b');
+      add('stator_housing', mb, {
+        isHousing: true, metallic: 0.55, roughness: 0.42, explodeVec: [0, -1.45, -0.5]
+      });
+    }
+
+    // 2. Rear Endbell & Ball Bearing
+    {
+      const mb = new MeshBuilder();
+      mb.addTubeArcZ(-1.66, -1.40, 0.42, 1.62, 0, Math.PI * 2, 36, '#475569');
+      mb.addTubeArcZ(-1.82, -1.66, 0.38, 0.66, 0, Math.PI * 2, 28, '#64748b');
+      // Vent ribs
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        mb.addTubeArcZ(-1.68, -1.63, 0.72, 1.38, a - 0.14, a + 0.14, 3, '#334155');
+      }
+      // Ball bearing outer + inner race + 8 balls
+      mb.addTubeArcZ(-1.76, -1.52, 0.33, 0.41, 0, Math.PI * 2, 24, '#cbd5e1');
+      mb.addTubeArcZ(-1.76, -1.52, 0.17, 0.23, 0, Math.PI * 2, 24, '#cbd5e1');
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        mb.addSphere(Math.cos(a) * 0.28, Math.sin(a) * 0.28, -1.64, 0.055, 8, 10, '#e2e8f0');
+      }
+      add('rear_endbell', mb, {
+        isHousing: true, metallic: 0.72, roughness: 0.30, explodeVec: [0, 0, -2.55]
+      });
+    }
+
+    // 3. Stator Magnets (North = -X Red, South = +X Blue) — split radially!
+    {
+      const mbN = new MeshBuilder();
+      mbN.addTubeArcZ(-1.05, 0.92, 0.96, 1.38, 128*Math.PI/180, 232*Math.PI/180, 24, '#dc2626', '#991b1b');
+      // Inner pole shoe lip
+      mbN.addTubeArcZ(-1.05, 0.92, 0.92, 0.98, 134*Math.PI/180, 226*Math.PI/180, 20, '#ef4444', '#b91c1c');
+      add('magnets', mbN, {
+        metallic: 0.25, roughness: 0.48, explodeVec: [-1.75, 0.22, 0], subName: 'Cực Bắc (N)'
+      });
+
+      const mbS = new MeshBuilder();
+      mbS.addTubeArcZ(-1.05, 0.92, 0.96, 1.38, -52*Math.PI/180, 52*Math.PI/180, 24, '#2563eb', '#1e40af');
+      mbS.addTubeArcZ(-1.05, 0.92, 0.92, 0.98, -46*Math.PI/180, 46*Math.PI/180, 20, '#3b82f6', '#1d4ed8');
+      add('magnets', mbS, {
+        metallic: 0.25, roughness: 0.48, explodeVec: [1.75, 0.22, 0], subName: 'Cực Nam (S)'
+      });
+    }
+
+    // 4. Laminated Slotted Rotor Core (Silicon Steel)
+    {
+      const mb = new MeshBuilder();
+      // Central hub
+      mb.addTubeArcZ(-0.88, 0.72, 0.17, 0.44, 0, Math.PI * 2, 24, '#64748b');
+      // Stacked lamination slices with slight seam contrast (creates visible silicon-steel laminations)
+      const slices = 9;
+      for (let s = 0; s < slices; s++) {
+        const z0 = -0.88 + s * (1.60 / slices);
+        const z1 = z0 + (1.60 / slices) * 0.88;
+        const col = s % 2 === 0 ? '#94a3b8' : '#7c8b9f';
+        // 2 wide pole teeth (top & bottom) leaving clean slots at ±X for the main active coil sides!
+        mb.addTubeArcZ(z0, z1, 0.40, 0.80, 32*Math.PI/180, 148*Math.PI/180, 14, col, '#475569');
+        mb.addTubeArcZ(z0, z1, 0.40, 0.80, 212*Math.PI/180, 328*Math.PI/180, 14, col, '#475569');
+        // Neck bars
+        mb.addBox(0, 0.40, (z0+z1)/2, 0.56, 0.18, z1-z0, col);
+        mb.addBox(0, -0.40, (z0+z1)/2, 0.56, 0.18, z1-z0, col);
+      }
+      add('rotor_core', mb, {
+        rotates: true, metallic: 0.78, roughness: 0.34, explodeVec: [0, 0.25, -0.80]
+      });
+    }
+
+    // 5. Armature Copper Coil (multi-turn windings in ±X slots + end-turn loops)
+    {
+      const mb = new MeshBuilder();
+      const turns = 4;
+      for (let t = 0; t < turns; t++) {
+        const rSlot = 0.61 + (t - 1.5) * 0.085;
+        const yOff = (t % 2 === 0 ? -0.055 : 0.055);
+        const zFront = 0.90 + t * 0.045;
+        const zBack = -1.04 - t * 0.045;
+        const col = t % 2 === 0 ? '#d97706' : '#f59e0b';
+        // Loop path running along active side CD (+X) and returning along active side AB (-X)
+        const loop = [
+          [-rSlot, yOff, zFront],
+          [-rSlot, yOff, zBack],
+          [-rSlot*0.58, yOff + 0.16, zBack - 0.16],
+          [0, yOff + 0.22, zBack - 0.20],
+          [rSlot*0.58, yOff + 0.16, zBack - 0.16],
+          [rSlot, yOff, zBack],
+          [rSlot, yOff, zFront],
+          [rSlot*0.58, yOff + 0.14, zFront + 0.14],
+          [0.24, yOff + 0.10, zFront + 0.18],
+          [0.24, 0, 1.38],
+        ];
+        mb.addTubePath(loop, 0.042, 8, col, false);
+        // Mirror lower copper return bundle for full realistic slot fill
+        const loop2 = [
+          [-rSlot, -yOff - 0.08, zFront],
+          [-rSlot, -yOff - 0.08, zBack],
+          [-rSlot*0.58, -yOff - 0.22, zBack - 0.14],
+          [0, -yOff - 0.26, zBack - 0.18],
+          [rSlot*0.58, -yOff - 0.22, zBack - 0.14],
+          [rSlot, -yOff - 0.08, zBack],
+          [rSlot, -yOff - 0.08, zFront],
+          [rSlot*0.58, -yOff - 0.18, zFront + 0.12],
+          [-0.24, -yOff - 0.10, zFront + 0.18],
+          [-0.24, 0, 1.38]
+        ];
+        mb.addTubePath(loop2, 0.038, 8, '#b45309', false);
+      }
+      // Highlighted marker rings on active conductor sides AB (-X) and CD (+X)
+      mb.addBox(-0.62, 0, -0.08, 0.18, 0.24, 1.56, '#ea580c');
+      mb.addBox(0.62, 0, -0.08, 0.18, 0.24, 1.56, '#f59e0b');
+      add('armature_coil', mb, {
+        rotates: true, isCoil: true, metallic: 0.85, roughness: 0.24, explodeVec: [0, 0.25, 0.55]
+      });
+    }
+
+    // 6. Split-Ring Commutator (2 insulated copper segments)
+    {
+      const mb = new MeshBuilder();
+      // Phenolic insulating core
+      mb.addTubeArcZ(1.18, 1.66, 0.17, 0.30, 0, Math.PI * 2, 24, '#3b2f2f');
+      // Segment 1 (left -X at θ=0, connected to AB)
+      mb.addTubeArcZ(1.22, 1.62, 0.30, 0.39, 98*Math.PI/180, 262*Math.PI/180, 20, '#f59e0b', '#78350f');
+      // Segment 2 (right +X at θ=0, connected to CD)
+      mb.addTubeArcZ(1.22, 1.62, 0.30, 0.39, -82*Math.PI/180, 82*Math.PI/180, 20, '#fbbf24', '#78350f');
+      // Riser tabs
+      mb.addBox(-0.34, 0, 1.20, 0.10, 0.08, 0.10, '#f59e0b');
+      mb.addBox(0.34, 0, 1.20, 0.10, 0.08, 0.10, '#fbbf24');
+      add('commutator', mb, {
+        rotates: true, metallic: 0.88, roughness: 0.22, explodeVec: [0, 0.25, 1.55]
+      });
+    }
+
+    // 7. Carbon Brushes + Brass Cages + Helical Springs (split radially!)
+    {
+      const buildBrush = (side) => {
+        const mb = new MeshBuilder();
+        const s = side; // -1 = left (+), +1 = right (-)
+        // Graphite brush touching commutator at r = 0.39
+        mb.addBox(s * 0.56, 0, 1.42, 0.34, 0.22, 0.24, '#1f2937');
+        // Brass guide cage
+        mb.addBox(s * 0.72, 0.14, 1.42, 0.32, 0.04, 0.30, '#ca8a04');
+        mb.addBox(s * 0.72, -0.14, 1.42, 0.32, 0.04, 0.30, '#ca8a04');
+        mb.addBox(s * 0.72, 0, 1.57, 0.32, 0.32, 0.04, '#ca8a04');
+        mb.addBox(s * 0.72, 0, 1.27, 0.32, 0.32, 0.04, '#ca8a04');
+        // Helical compression spring
+        const sp = [];
+        for (let i = 0; i <= 32; i++) {
+          const t = i / 32;
+          const ang = t * Math.PI * 2 * 4;
+          sp.push([s * (0.74 + t * 0.32), Math.cos(ang) * 0.075, 1.42 + Math.sin(ang) * 0.075]);
+        }
+        mb.addTubePath(sp, 0.018, 6, '#e2e8f0', false);
+        // Terminal lug (+ red / - blue)
+        mb.addBox(s * 1.12, 0, 1.42, 0.12, 0.18, 0.20, s < 0 ? '#ef4444' : '#3b82f6');
+        add('brushes', mb, {
+          metallic: 0.55, roughness: 0.45, explodeVec: [s * 1.60, 0.25, 1.55],
+          subName: s < 0 ? 'Chổi than (+)' : 'Chổi than (−)'
+        });
+      };
+      buildBrush(-1);
+      buildBrush(1);
+    }
+
+    // 8. Shaft, Front Bearing Endbell & Grooved Pulley
+    {
+      // Central steel shaft (rotates)
+      const mbShaft = new MeshBuilder();
+      mbShaft.addCylinderZ(-2.12, 2.52, 0.155, 0.155, 22, '#cbd5e1', true);
+      mbShaft.addCylinderZ(2.15, 2.28, 0.18, 0.18, 22, '#94a3b8', true);
+      add('shaft_pulley', mbShaft, {
+        rotates: true, metallic: 0.92, roughness: 0.18, explodeVec: [0, 0.25, 0.1]
+      });
+
+      // Front Endbell + Bearing (static housing)
+      const mbFront = new MeshBuilder();
+      mbFront.addTubeArcZ(1.68, 1.92, 0.40, 1.56, 150*Math.PI/180, 390*Math.PI/180, 28, '#475569', '#64748b');
+      mbFront.addTubeArcZ(1.68, 2.02, 0.34, 0.56, 0, Math.PI * 2, 24, '#64748b');
+      mbFront.addTubeArcZ(1.74, 1.96, 0.17, 0.23, 0, Math.PI * 2, 20, '#cbd5e1');
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        mbFront.addSphere(Math.cos(a) * 0.28, Math.sin(a) * 0.28, 1.85, 0.052, 8, 10, '#e2e8f0');
+      }
+      add('shaft_pulley', mbFront, {
+        isHousing: true, metallic: 0.72, roughness: 0.30, explodeVec: [0, 0, 2.45]
+      });
+
+      // Grooved Drive Pulley with high-contrast rotation spoke (rotates)
+      const mbPul = new MeshBuilder();
+      mbPul.addTubeArcZ(2.26, 2.38, 0.15, 0.68, 0, Math.PI * 2, 32, '#475569');
+      mbPul.addTubeArcZ(2.38, 2.54, 0.15, 0.54, 0, Math.PI * 2, 32, '#334155');
+      mbPul.addTubeArcZ(2.54, 2.66, 0.15, 0.68, 0, Math.PI * 2, 32, '#475569');
+      // Rotation marker bar (orange/teal)
+      mbPul.addBox(0, 0.38, 2.67, 0.12, 0.44, 0.05, '#14b8a6');
+      mbPul.addBox(0, -0.38, 2.67, 0.12, 0.44, 0.05, '#f59e0b');
+      add('shaft_pulley', mbPul, {
+        rotates: true, metallic: 0.76, roughness: 0.28, explodeVec: [0, 0.25, 3.20]
+      });
+    }
+
+    return meshes;
+  }
+
+  /* =========================================================
+     4. WEBGL1 INITIALIZATION & SHADERS
+     ========================================================= */
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
+  if (!gl) {
+    document.getElementById('viewportWrap').innerHTML =
+      '<div style="display:grid;place-items:center;height:100%;padding:24px;text-align:center;color:var(--fg-muted)">Trình duyệt hiện tại không hỗ trợ WebGL. Vui lòng mở bằng Chrome, Edge hoặc Firefox mới nhất.</div>';
+    return;
+  }
+
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec3 aColor;
+    uniform mat4 uMVP;
+    uniform mat4 uModel;
+    uniform mat3 uNormalMat;
+    varying vec3 vWorldPos;
+    varying vec3 vNormal;
+    varying vec3 vColor;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNormal = normalize(uNormalMat * aNorm);
+      vColor = aColor;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+
+  const FS_SRC = `
+    precision mediump float;
+    varying vec3 vWorldPos;
+    varying vec3 vNormal;
+    varying vec3 vColor;
+    uniform vec3 uCamPos;
+    uniform float uMetallic;
+    uniform float uRoughness;
+    uniform float uHighlight;
+    uniform float uOpacity;
+    uniform float uHeat;
+    uniform float uIsLight;
+    uniform float uUnlit;
+
+    void main() {
+      if (uUnlit > 0.5) {
+        gl_FragColor = vec4(vColor, uOpacity);
+        return;
+      }
+      vec3 N = normalize(vNormal);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      // 3-point studio lighting
+      vec3 L1 = normalize(vec3(0.6, 0.85, 0.7));
+      vec3 L2 = normalize(vec3(-0.75, 0.2, 0.4));
+      vec3 L3 = normalize(vec3(0.1, -0.3, -0.9));
+
+      float d1 = max(dot(N, L1), 0.0);
+      float d2 = max(dot(N, L2), 0.0);
+      float d3 = max(dot(N, L3), 0.0);
+
+      vec3 H1 = normalize(L1 + V);
+      float shin = mix(14.0, 92.0, 1.0 - uRoughness);
+      float spec1 = pow(max(dot(N, H1), 0.0), shin) * mix(0.22, 0.95, uMetallic);
+
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+      float ambient = mix(0.32, 0.44, uIsLight);
+      vec3 base = vColor;
+      // Thermal glow on stalled copper coil
+      if (uHeat > 0.01) {
+        vec3 hot = vec3(1.0, 0.28, 0.06);
+        base = mix(base, hot, clamp(uHeat * 0.65, 0.0, 0.65));
+      }
+
+      vec3 col = base * (ambient + d1 * 0.72 + d2 * 0.30 + d3 * 0.22);
+      col += vec3(1.0, 0.98, 0.95) * spec1 * mix(0.55, 1.0, uIsLight * 0.4 + 0.6);
+      col += mix(vec3(0.16, 0.78, 0.75), vec3(0.85, 0.95, 1.0), 0.45) * fresnel * (0.14 + 0.45 * uHighlight);
+      col += vec3(0.08, 0.72, 0.65) * uHighlight * 0.22;
+      col += vec3(1.0, 0.22, 0.02) * uHeat * 0.28;
+
+      gl_FragColor = vec4(col, uOpacity);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const loc = {
+    aPos: gl.getAttribLocation(prog, 'aPos'),
+    aNorm: gl.getAttribLocation(prog, 'aNorm'),
+    aColor: gl.getAttribLocation(prog, 'aColor'),
+    uMVP: gl.getUniformLocation(prog, 'uMVP'),
+    uModel: gl.getUniformLocation(prog, 'uModel'),
+    uNormalMat: gl.getUniformLocation(prog, 'uNormalMat'),
+    uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+    uMetallic: gl.getUniformLocation(prog, 'uMetallic'),
+    uRoughness: gl.getUniformLocation(prog, 'uRoughness'),
+    uHighlight: gl.getUniformLocation(prog, 'uHighlight'),
+    uOpacity: gl.getUniformLocation(prog, 'uOpacity'),
+    uHeat: gl.getUniformLocation(prog, 'uHeat'),
+    uIsLight: gl.getUniformLocation(prog, 'uIsLight'),
+    uUnlit: gl.getUniformLocation(prog, 'uUnlit')
+  };
+
+  gl.enableVertexAttribArray(loc.aPos);
+  gl.enableVertexAttribArray(loc.aNorm);
+  gl.enableVertexAttribArray(loc.aColor);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  const motorMeshes = createMotorSubmeshes(gl);
+
+  // Unit dynamic arrow meshes for B, I, F, Ep vectors
+  function makeArrow(color) {
+    const mb = new MeshBuilder();
+    mb.addArrowAlongY(0.76, 0.24, 0.036, 0.088, 12, color);
+    return mb.build(gl);
+  }
+  const arrowMeshes = {
+    b: makeArrow('#0ea5e9'),
+    i: makeArrow('#f59e0b'),
+    f: makeArrow('#10b981'),
+    e: makeArrow('#a855f7')
+  };
+
+  function drawMesh(mesh, model, vp, opts = {}) {
+    const mvp = M4.multiply(vp, model);
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    gl.uniformMatrix4fv(loc.uModel, false, model);
+    gl.uniformMatrix3fv(loc.uNormalMat, false, M4.normalMat3(model));
+    gl.uniform1f(loc.uMetallic, opts.metallic ?? 0.5);
+    gl.uniform1f(loc.uRoughness, opts.roughness ?? 0.38);
+    gl.uniform1f(loc.uHighlight, opts.highlight ?? 0);
+    gl.uniform1f(loc.uOpacity, opts.opacity ?? 1);
+    gl.uniform1f(loc.uHeat, opts.heat ?? 0);
+    gl.uniform1f(loc.uUnlit, opts.unlit ? 1 : 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.colBuf);
+    gl.vertexAttribPointer(loc.aColor, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function drawArrow(mesh, origin, dir, length, thickScale, vp, opacity = 0.96) {
+    if (length < 0.06) return;
+    const yAxis = V3.norm(dir);
+    const ref = Math.abs(yAxis[1]) < 0.9 ? [0,1,0] : [1,0,0];
+    const xAxis = V3.norm(V3.cross(ref, yAxis));
+    const zAxis = V3.cross(xAxis, yAxis);
+    const model = M4.fromBasis(origin, xAxis, yAxis, zAxis, [thickScale, length, thickScale]);
+    drawMesh(mesh, model, vp, { metallic: 0.15, roughness: 0.45, opacity, unlit: false });
+  }
+
+  /* =========================================================
+     5. STATE, CAMERA, PHYSICS SOLVER & INTERACTION
+     ========================================================= */
+  const state = {
+    // Physics parameters
+    U: 12.0,      // V
+    B: 0.80,      // T
+    load: 0.08,   // N·m
+    R: 1.5,       // Ω
+    k0: 0.075,    // m² (N·S flux factor)
+    J: 0.018,     // kg·m² rotor inertia
+    b: 0.0012,    // viscous damping
+
+    // Dynamic state
+    omega: 0.0,   // rad/s (visualized scaled nicely)
+    angle: 0.0,   // rad
+    Ep: 0.0,      // V
+    I: 0.0,       // A
+    torque: 0.0,  // N·m
+    heat: 0.0,    // 0..1 coil thermal glow
+
+    // Modes
+    paused: false,
+    slowMo: false,
+    stalled: false,
+    showHousing: true,
+    explodeTarget: 0,
+    explode: 0,
+    selectedPart: null,
+    isolatePart: false,
+    detachedParts: new Set(),
+
+    // Vectors
+    showVec: { b: true, i: true, f: true, e: true },
+
+    // Camera
+    yaw: 0.62,
+    pitch: 0.36,
+    dist: 6.8,
+    targetYaw: 0.62,
+    targetPitch: 0.36,
+    targetDist: 6.8,
+
+    // Oscilloscope history (max 240 samples ~ 8s at 30Hz)
+    hist: [],
+    histAcc: 0,
+    simTime: 0,
+
+    // Theme
+    light: document.documentElement.getAttribute('data-theme') === 'light'
+  };
+
+  // Pre-seed steady state slightly so chart isn't flat on first glance? No, start from ω=0 to show live startup spike!
+  function stepPhysics(dt) {
+    if (state.paused) return;
+    const kPhi = state.k0 * state.B;
+
+    if (state.stalled) {
+      state.omega = 0;
+      state.Ep = 0;
+      state.I = state.U / state.R;
+      state.torque = kPhi * state.I;
+    } else {
+      state.Ep = kPhi * state.omega;
+      state.I = (state.U - state.Ep) / state.R;
+      state.torque = kPhi * state.I;
+
+      let netTorque;
+      if (Math.abs(state.omega) < 0.05 && Math.abs(state.torque) <= state.load) {
+        state.omega = 0;
+        netTorque = 0;
+      } else {
+        const sgn = state.omega >= 0 ? 1 : -1;
+        netTorque = state.torque - state.load * sgn - state.b * state.omega;
+      }
+      state.omega += (netTorque / state.J) * dt;
+      if (Math.abs(state.omega) < 0.02 && Math.abs(state.torque) <= state.load) state.omega = 0;
+      if (state.omega < 0 && state.U >= 0 && Math.abs(state.torque) < state.load) state.omega = 0;
+    }
+
+    // Thermal model for copper overheat visual
+    const pHeat = state.I * state.I * state.R;
+    const targetHeat = Math.min(1, Math.max(0, (pHeat - 18) / 70));
+    state.heat += (targetHeat - state.heat) * Math.min(1, dt * (targetHeat > state.heat ? 1.8 : 0.9));
+
+    // Visual angular speed mapped smoothly so commutator switching is clearly observable
+    const visOmega = state.omega * 0.042 * (state.slowMo ? 0.2 : 1.0);
+    state.angle = (state.angle + visOmega * dt) % (Math.PI * 2);
+    if (state.angle < 0) state.angle += Math.PI * 2;
+
+    state.simTime += dt;
+    state.histAcc += dt;
+    if (state.histAcc >= 0.035) {
+      state.histAcc = 0;
+      state.hist.push({ U: state.U, Ep: state.Ep, I: state.I });
+      if (state.hist.length > 230) state.hist.shift();
+    }
+  }
+
+  /* =========================================================
+     6. RENDERING LOOP, LABELS & RAY PICKING
+     ========================================================= */
+  const viewportWrap = document.getElementById('viewportWrap');
+  const labelOverlay = document.getElementById('labelOverlay');
+  let vpW = 640, vpH = 480;
+  let lastVP = M4.identity();
+  let lastModelMatrices = [];
+
+  function resizeCanvas() {
+    const r = viewportWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    vpW = Math.max(100, Math.floor(r.width));
+    vpH = Math.max(100, Math.floor(r.height));
+    canvas.width = Math.floor(vpW * dpr);
+    canvas.height = Math.floor(vpH * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  new ResizeObserver(resizeCanvas).observe(viewportWrap);
+  resizeCanvas();
+
+  function getLabelEl(id, cls, html) {
+    let el = labelOverlay.querySelector(`[data-lbl="${id}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.lbl = id;
+      el.className = `vec-label ${cls}`;
+      labelOverlay.appendChild(el);
+    }
+    el.innerHTML = html;
+    return el;
+  }
+
+  function placeLabel(el, vp, worldPos, show = true) {
+    if (!show) { el.style.opacity = '0'; return; }
+    const s = M4.projectToScreen(vp, worldPos, vpW, vpH);
+    if (!s || s[0] < 16 || s[0] > vpW - 16 || s[1] < 16 || s[1] > vpH - 16) {
+      el.style.opacity = '0';
+      return;
+    }
+    el.style.left = `${s[0].toFixed(1)}px`;
+    el.style.top = `${s[1].toFixed(1)}px`;
+    el.style.opacity = '1';
+  }
+
+  function renderFrame() {
+    // Smooth camera & explode interpolation
+    state.explode += (state.explodeTarget - state.explode) * 0.14;
+    if (Math.abs(state.explode - state.explodeTarget) < 0.001) state.explode = state.explodeTarget;
+    state.yaw += (state.targetYaw - state.yaw) * 0.16;
+    state.pitch += (state.targetPitch - state.pitch) * 0.16;
+    state.dist += (state.targetDist - state.dist) * 0.16;
+
+    const effDist = state.dist + state.explode * 4.5;
+    const eye = [
+      Math.sin(state.yaw) * Math.cos(state.pitch) * effDist,
+      Math.sin(state.pitch) * effDist + 0.15,
+      Math.cos(state.yaw) * Math.cos(state.pitch) * effDist
+    ];
+    const target = [0, state.explode * 0.08, state.explode * 0.18];
+    const proj = M4.perspective(38 * Math.PI / 180, vpW / vpH, 0.2, 45);
+    const view = M4.lookAt(eye, target, [0, 1, 0]);
+    const vp = M4.multiply(proj, view);
+    lastVP = vp;
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform3fv(loc.uCamPos, eye);
+    gl.uniform1f(loc.uIsLight, state.light ? 1.0 : 0.0);
+
+    // Draw opaque meshes first, then dimmed translucent ones (for isolate mode)
+    const opaqueQueue = [];
+    const alphaQueue = [];
+    lastModelMatrices = [];
+
+    for (let i = 0; i < motorMeshes.length; i++) {
+      const item = motorMeshes[i];
+      if (!state.showHousing && item.isHousing) {
+        lastModelMatrices.push(null);
+        continue;
+      }
+      const partEx = state.detachedParts.has(item.partId) ? 1.0 : state.explode;
+      const ex = item.explodeVec;
+      const tMat = M4.translate(ex[0] * partEx, ex[1] * partEx, ex[2] * partEx);
+      const model = item.rotates ? M4.multiply(tMat, M4.rotateZ(state.angle)) : tMat;
+      lastModelMatrices.push(model);
+
+      const isSel = state.selectedPart === item.partId;
+      const opacity = (state.isolatePart && state.selectedPart && !isSel) ? 0.16 : 1.0;
+      const entry = {
+        item, model,
+        highlight: isSel ? 1.0 : 0.0,
+        opacity,
+        heat: item.isCoil ? state.heat : 0
+      };
+      if (opacity < 0.99) alphaQueue.push(entry); else opaqueQueue.push(entry);
+    }
+
+    gl.depthMask(true);
+    for (const e of opaqueQueue) {
+      drawMesh(e.item.mesh, e.model, vp, {
+        metallic: e.item.metallic, roughness: e.item.roughness,
+        highlight: e.highlight, opacity: 1, heat: e.heat
+      });
+    }
+
+    // Dynamic 3D Physics Vectors
+    const exCoil = state.detachedParts.has('armature_coil') ? 1.0 : state.explode;
+    const coilOffset = [0, 0.25 * exCoil, 0.55 * exCoil];
+    const exMag = state.detachedParts.has('magnets') ? 1.0 : state.explode;
+
+    // Poles labels (N & S)
+    placeLabel(getLabelEl('poleN', 'pole-n', 'N'), vp, [-1.18 - 1.75*exMag, 0.55 + 0.22*exMag, 0.1], !state.isolatePart || state.selectedPart === 'magnets');
+    placeLabel(getLabelEl('poleS', 'pole-s', 'S'), vp, [1.18 + 1.75*exMag, 0.55 + 0.22*exMag, 0.1], !state.isolatePart || state.selectedPart === 'magnets');
+
+    // Magnetic field B arrows (-X → +X)
+    const showB = state.showVec.b && state.explode < 0.65;
+    if (showB) {
+      const bLen = 1.55 + 0.35 * (state.B / 1.5);
+      for (const yy of [-0.28, 0.36]) {
+        drawArrow(arrowMeshes.b, [-bLen * 0.5, yy + coilOffset[1], 0.0], [1, 0, 0], bLen, 0.72, vp, 0.86);
+      }
+      placeLabel(getLabelEl('vecB', 'b', `B = ${state.B.toFixed(2)} T`), vp, [0, 0.60 + coilOffset[1], 0.0], true);
+    } else {
+      placeLabel(getLabelEl('vecB', 'b', 'B'), vp, [0,0,0], false);
+    }
+
+    // Compute world positions of the two active conductors AB and CD
+    const rCond = 0.66;
+    const cA = Math.cos(state.angle), sA = Math.sin(state.angle);
+    const p1 = [rCond * cA + coilOffset[0], rCond * sA + coilOffset[1], -0.05 + coilOffset[2]];
+    const p2 = [-rCond * cA + coilOffset[0], -rCond * sA + coilOffset[1], -0.05 + coilOffset[2]];
+    // Always define leftPos as whichever conductor is currently near N pole (x <= 0)
+    const leftPos = p1[0] <= p2[0] ? p1 : p2;
+    const rightPos = p1[0] <= p2[0] ? p2 : p1;
+
+    // Direction of driving current I on left (x<0) is -Z when I>0, right (x>0) is +Z when I>0
+    const iMag = Math.abs(state.I);
+    const iSign = state.I >= 0 ? 1 : -1;
+    const showI = state.showVec.i && iMag > 0.15;
+    if (showI) {
+      const iLen = Math.min(1.35, 0.42 + iMag * 0.075);
+      const lDir = [0, 0, -iSign];
+      const rDir = [0, 0, iSign];
+      drawArrow(arrowMeshes.i, [leftPos[0], leftPos[1], leftPos[2] - lDir[2]*iLen*0.5], lDir, iLen, 1.05, vp);
+      drawArrow(arrowMeshes.i, [rightPos[0], rightPos[1], rightPos[2] - rDir[2]*iLen*0.5], rDir, iLen, 1.05, vp);
+      placeLabel(getLabelEl('vecI', 'i', `I = ${state.I.toFixed(1)} A`), vp, [rightPos[0], rightPos[1], rightPos[2] + rDir[2]*iLen*0.62], true);
+    } else {
+      placeLabel(getLabelEl('vecI', 'i', 'I'), vp, [0,0,0], false);
+    }
+
+    // Lorentz force F = I(l × B):
+    // B = (+1, 0, 0). Left side l = (0,0,-iSign) => F = (0, -iSign, 0). Right side l = (0,0,+iSign) => F = (0, +iSign, 0).
+    // Magnitude proportional to B * I * |cos(coil angle)|
+    const horizFactor = Math.max(0.18, Math.abs(leftPos[0] - coilOffset[0]) / rCond);
+    const fMag = iMag * state.B * horizFactor;
+    const showF = state.showVec.f && fMag > 0.12 && state.explode < 0.75;
+    if (showF) {
+      const fLen = Math.min(1.25, 0.35 + fMag * 0.11);
+      drawArrow(arrowMeshes.f, leftPos, [0, -iSign, 0], fLen, 1.1, vp);
+      drawArrow(arrowMeshes.f, rightPos, [0, iSign, 0], fLen, 1.1, vp);
+      placeLabel(getLabelEl('vecF', 'f', `<span class="vec">F</span> (M=${state.torque.toFixed(2)})`), vp, [leftPos[0], leftPos[1] - iSign*(fLen + 0.22), leftPos[2]], true);
+    } else {
+      placeLabel(getLabelEl('vecF', 'f', 'F'), vp, [0,0,0], false);
+    }
+
+    // Back-EMF (Suất phản động Ep) strictly opposes driving current (by Lenz's Law: v × B)
+    // When ω > 0: left moves down (-Y) => v×B = +Z; right moves up (+Y) => v×B = -Z.
+    const showE = state.showVec.e && Math.abs(state.Ep) > 0.2;
+    if (showE) {
+      const eLen = Math.min(1.25, 0.32 + Math.abs(state.Ep) * 0.055);
+      const eSign = state.Ep >= 0 ? 1 : -1;
+      const elPos = [leftPos[0] - 0.16, leftPos[1] + 0.12, leftPos[2]];
+      const erPos = [rightPos[0] + 0.16, rightPos[1] - 0.12, rightPos[2]];
+      drawArrow(arrowMeshes.e, [elPos[0], elPos[1], elPos[2] - eSign*eLen*0.5], [0, 0, eSign], eLen, 0.96, vp);
+      drawArrow(arrowMeshes.e, [erPos[0], erPos[1], erPos[2] + eSign*eLen*0.5], [0, 0, -eSign], eLen, 0.96, vp);
+      placeLabel(getLabelEl('vecE', 'e', `ℰp = ${state.Ep.toFixed(1)} V`), vp, [elPos[0] - 0.06, elPos[1] + 0.18, elPos[2] + eSign*eLen*0.55], true);
+    } else {
+      placeLabel(getLabelEl('vecE', 'e', 'ℰp'), vp, [0,0,0], false);
+    }
+
+    // Draw translucent (non-isolated) parts last
+    if (alphaQueue.length) {
+      gl.depthMask(false);
+      for (const e of alphaQueue) {
+        drawMesh(e.item.mesh, e.model, vp, {
+          metallic: e.item.metallic, roughness: e.item.roughness,
+          highlight: e.highlight, opacity: e.opacity, heat: e.heat
+        });
+      }
+      gl.depthMask(true);
+    }
+  }
+
+  // Orbit pointer drag + zoom + click-to-pick
+  let dragging = false, dragDist = 0, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true; dragDist = 0; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    dragDist += Math.hypot(dx, dy);
+    state.targetYaw -= dx * 0.008;
+    state.targetPitch = Math.max(-1.25, Math.min(1.25, state.targetPitch + dy * 0.008));
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (dragDist < 5) pickPartAt(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.targetDist = Math.max(3.6, Math.min(13.5, state.targetDist + e.deltaY * 0.0045));
+  }, { passive: false });
+
+  function rayAABB(ro, rd, bmin, bmax) {
+    let tmin = -Infinity, tmax = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const inv = 1 / (rd[i] || 1e-8);
+      let t0 = (bmin[i] - ro[i]) * inv;
+      let t1 = (bmax[i] - ro[i]) * inv;
+      if (t0 > t1) [t0, t1] = [t1, t0];
+      tmin = Math.max(tmin, t0);
+      tmax = Math.min(tmax, t1);
+      if (tmax < tmin) return null;
+    }
+    return tmax >= 0 ? (tmin >= 0 ? tmin : tmax) : null;
+  }
+
+  function pickPartAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const invVP = M4.invert(lastVP);
+    if (!invVP) return;
+    const unproj = (x, y, z) => {
+      const rx = invVP[0]*x + invVP[4]*y + invVP[8]*z + invVP[12];
+      const ry = invVP[1]*x + invVP[5]*y + invVP[9]*z + invVP[13];
+      const rz = invVP[2]*x + invVP[6]*y + invVP[10]*z + invVP[14];
+      const rw = invVP[3]*x + invVP[7]*y + invVP[11]*z + invVP[15];
+      return [rx/rw, ry/rw, rz/rw];
+    };
+    const pNear = unproj(nx, ny, -1);
+    const pFar = unproj(nx, ny, 1);
+    const rd = V3.norm(V3.sub(pFar, pNear));
+
+    let bestT = Infinity, bestId = null;
+    for (let i = 0; i < motorMeshes.length; i++) {
+      const model = lastModelMatrices[i];
+      if (!model) continue;
+      const invM = M4.invert(model);
+      if (!invM) continue;
+      const lo = M4.transformPoint(invM, pNear);
+      const hi = M4.transformPoint(invM, pFar);
+      const ld = V3.norm(V3.sub(hi, lo));
+      const t = rayAABB(lo, ld, motorMeshes[i].mesh.min, motorMeshes[i].mesh.max);
+      if (t !== null && t < bestT) {
+        bestT = t;
+        bestId = motorMeshes[i].partId;
+      }
+    }
+    if (bestId) {
+      selectPart(bestId, true);
+    }
+  }
+
+  /* =========================================================
+     7. OSCILLOSCOPE CANVAS & UI UPDATES
+     ========================================================= */
+  const scopeCanvas = document.getElementById('scopeCanvas');
+  const sCtx = scopeCanvas.getContext('2d');
+
+  function drawScope() {
+    const r = scopeCanvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(r.width), h = Math.floor(r.height);
+    if (scopeCanvas.width !== w * dpr || scopeCanvas.height !== h * dpr) {
+      scopeCanvas.width = w * dpr; scopeCanvas.height = h * dpr;
+    }
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCtx.clearRect(0, 0, w, h);
+
+    const light = state.light;
+    const gridCol = light ? 'rgba(15,23,42,0.1)' : 'rgba(148,163,184,0.14)';
+    const textCol = light ? '#475569' : '#94a3b8';
+    const uCol = light ? '#475569' : '#94a3b8';
+    const epCol = light ? '#7c3aed' : '#a855f7';
+    const iCol = light ? '#d97706' : '#f59e0b';
+
+    const padL = 34, padR = 30, padT = 10, padB = 18;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const vMax = 25, iMax = 20;
+
+    // Grid
+    sCtx.strokeStyle = gridCol;
+    sCtx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) {
+      const y = padT + (k / 4) * ph;
+      sCtx.beginPath(); sCtx.moveTo(padL, y); sCtx.lineTo(w - padR, y); sCtx.stroke();
+    }
+    sCtx.fillStyle = textCol;
+    sCtx.font = '11px system-ui, sans-serif';
+    sCtx.textAlign = 'right';
+    sCtx.fillText('25V', padL - 4, padT + 9);
+    sCtx.fillText('12V', padL - 4, padT + ph * 0.5 + 4);
+    sCtx.fillText('0', padL - 4, padT + ph + 3);
+    sCtx.textAlign = 'left';
+    sCtx.fillText('20A', w - padR + 4, padT + 9);
+    sCtx.fillText('10A', w - padR + 4, padT + ph * 0.5 + 4);
+    sCtx.fillText('0', w - padR + 4, padT + ph + 3);
+
+    const data = state.hist;
+    if (data.length < 2) return;
+    const plotLine = (getVal, maxVal, color, dashed = false) => {
+      sCtx.save();
+      sCtx.strokeStyle = color;
+      sCtx.lineWidth = 2;
+      if (dashed) sCtx.setLineDash([5, 4]);
+      sCtx.beginPath();
+      for (let idx = 0; idx < data.length; idx++) {
+        const x = padL + (idx / (229)) * pw;
+        const val = Math.max(-maxVal * 0.15, Math.min(maxVal, getVal(data[idx])));
+        const y = padT + ph - (Math.max(0, val) / maxVal) * ph;
+        if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+      sCtx.restore();
+    };
+    plotLine(d => d.U, vMax, uCol, true);
+    plotLine(d => d.Ep, vMax, epCol, false);
+    plotLine(d => d.I, iMax, iCol, false);
+  }
+
+  function updateHUD() {
+    const kPhi = state.k0 * state.B;
+    const rpm = state.omega * 60 / (Math.PI * 2);
+    const pElec = state.U * state.I;
+    const pMech = state.Ep * state.I;
+    const pHeat = state.I * state.I * state.R;
+    const isGen = state.I < -0.05;
+    const eff = (state.U > 0.1 && state.I > 0.05) ? Math.max(0, Math.min(1, state.Ep / state.U)) : 0;
+
+    document.getElementById('hudRpm').textContent = `${Math.round(rpm)} vòng/ph`;
+    document.getElementById('hudEp').textContent = `${state.Ep.toFixed(2)} V`;
+    document.getElementById('hudI').textContent = `${state.I.toFixed(2)} A`;
+    document.getElementById('hudEff').textContent = isGen ? 'Phát điện' : `${Math.round(eff * 100)}%`;
+    document.getElementById('scopeOmega').textContent = `ω = ${state.omega.toFixed(1)} rad/s`;
+
+    const dot = document.getElementById('statusDot');
+    const stxt = document.getElementById('statusText');
+    const stallBan = document.getElementById('stallBanner');
+    const genBan = document.getElementById('genBanner');
+    if (state.stalled && state.U > 0.5) {
+      dot.className = 'hud-dot stall';
+      stxt.textContent = 'Đang kẹt trục — Quá dòng!';
+      stallBan.classList.add('show');
+      genBan.classList.remove('show');
+    } else if (isGen) {
+      dot.className = 'hud-dot gen';
+      stxt.textContent = 'Chế độ máy phát (ℰp > U)';
+      stallBan.classList.remove('show');
+      genBan.classList.add('show');
+    } else if (state.paused) {
+      dot.className = 'hud-dot paused';
+      stxt.textContent = 'Đã tạm dừng';
+      stallBan.classList.remove('show');
+      genBan.classList.remove('show');
+    } else {
+      dot.className = 'hud-dot';
+      stxt.textContent = state.omega < 0.5 ? 'Đứng yên / Khởi động' : 'Đang quay ổn định';
+      stallBan.classList.remove('show');
+      genBan.classList.remove('show');
+    }
+
+    document.getElementById('powerTotal').textContent = `${Math.abs(pElec).toFixed(1)} W`;
+    document.getElementById('statPe').textContent = `${pElec.toFixed(1)} W`;
+    document.getElementById('statPm').textContent = `${pMech.toFixed(1)} W`;
+    document.getElementById('statPh').textContent = `${pHeat.toFixed(1)} W`;
+    const pSum = Math.max(0.01, Math.max(0, pMech) + pHeat);
+    document.getElementById('barMech').style.width = `${(Math.max(0, pMech) / pSum * 100).toFixed(1)}%`;
+    document.getElementById('barHeat').style.width = `${(pHeat / pSum * 100).toFixed(1)}%`;
+
+    document.getElementById('liveFormula').innerHTML =
+      `k<sub>&#934;</sub> = k<sub>0</sub>&middot;B = 0.075 &times; ${state.B.toFixed(2)} = <strong>${kPhi.toFixed(3)} V&middot;s/rad</strong><br/>` +
+      `&#8496;<sub>p</sub> = k<sub>&#934;</sub>&middot;&#969; = ${kPhi.toFixed(3)} &times; ${state.omega.toFixed(1)} = <strong style="color:var(--accent-violet)">${state.Ep.toFixed(2)} V</strong><br/>` +
+      `I = (U &minus; &#8496;<sub>p</sub>) / R = (${state.U.toFixed(1)} &minus; ${state.Ep.toFixed(2)}) / ${state.R.toFixed(1)} = <strong style="color:var(--accent-amber)">${state.I.toFixed(2)} A</strong><br/>` +
+      `M<sub>điện</sub> = k<sub>&#934;</sub>&middot;I = ${kPhi.toFixed(3)} &times; ${state.I.toFixed(2)} = <strong style="color:var(--accent-emerald)">${state.torque.toFixed(3)} N&middot;m</strong>`;
+  }
+
+  /* =========================================================
+     8. UI WIRING (Tabs, Sliders, Parts, Theme)
+     ========================================================= */
+  // Build Part Strip & Part List
+  const partStrip = document.getElementById('partStrip');
+  const partList = document.getElementById('partList');
+
+  PART_INFO.forEach((p, idx) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'part-chip';
+    chip.dataset.part = p.id;
+    chip.textContent = `${idx + 1}. ${p.short}`;
+    chip.addEventListener('click', () => selectPart(p.id, true));
+    partStrip.appendChild(chip);
+
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'part-item';
+    item.dataset.part = p.id;
+    item.innerHTML = `
+      <div>
+        <div class="part-item-title">${idx + 1}. ${p.name}</div>
+        <div class="part-item-sub">${p.group} &middot; ${p.material}</div>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.6"><polyline points="9 18 15 12 9 6"/></svg>
+    `;
+    item.addEventListener('click', () => selectPart(p.id, false));
+    partList.appendChild(item);
+  });
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const act = b.dataset.tab === tabId;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `tab-${tabId}`);
+    });
+    if (tabId === 'controls') drawScope();
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function selectPart(id, jumpTab = false) {
+    if (state.selectedPart === id && !jumpTab) {
+      clearSelection();
+      return;
+    }
+    state.selectedPart = id;
+    const p = PART_INFO.find(x => x.id === id);
+    if (!p) return;
+
+    document.querySelectorAll('.part-chip').forEach(c => c.classList.toggle('selected', c.dataset.part === id));
+    document.querySelectorAll('.part-item').forEach(c => c.classList.toggle('active', c.dataset.part === id));
+
+    document.getElementById('selectedPill').style.display = 'inline-flex';
+    document.getElementById('selectedPillName').textContent = p.name;
+    document.getElementById('pdTitle').textContent = p.name;
+    document.getElementById('pdDesc').textContent = p.desc;
+    document.getElementById('pdMeta').innerHTML = `
+      <span class="meta-tag">${p.group}</span>
+      <span class="meta-tag">${p.material}</span>
+    `;
+    document.getElementById('btnClearSelect').style.display = 'inline-flex';
+    document.getElementById('pdActions').hidden = false;
+    document.getElementById('btnDetachPart').classList.toggle('btn-active', state.detachedParts.has(id));
+    document.getElementById('btnIsolatePart').classList.toggle('btn-active', state.isolatePart);
+
+    if (jumpTab) switchTab('parts');
+  }
+
+  function clearSelection() {
+    state.selectedPart = null;
+    state.isolatePart = false;
+    document.querySelectorAll('.part-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.part-item').forEach(c => c.classList.remove('active'));
+    document.getElementById('selectedPill').style.display = 'none';
+    document.getElementById('pdTitle').textContent = 'Tổng quan 8 bộ phận động cơ';
+    document.getElementById('pdDesc').textContent = 'Nhấp trực tiếp vào bất kỳ chi tiết nào trên mô hình 3D (hoặc danh sách bên dưới) để làm nổi bật, xem vật liệu và vai trò điện từ của bộ phận đó.';
+    document.getElementById('pdMeta').innerHTML = '';
+    document.getElementById('btnClearSelect').style.display = 'none';
+    document.getElementById('pdActions').hidden = true;
+  }
+
+  document.getElementById('btnClearSelect').addEventListener('click', clearSelection);
+  document.getElementById('btnIsolatePart').addEventListener('click', (e) => {
+    state.isolatePart = !state.isolatePart;
+    e.currentTarget.classList.toggle('btn-active', state.isolatePart);
+  });
+  document.getElementById('btnDetachPart').addEventListener('click', (e) => {
+    if (!state.selectedPart) return;
+    if (state.detachedParts.has(state.selectedPart)) state.detachedParts.delete(state.selectedPart);
+    else state.detachedParts.add(state.selectedPart);
+    e.currentTarget.classList.toggle('btn-active', state.detachedParts.has(state.selectedPart));
+  });
+
+  // Explode slider & toggle button
+  const explodeSlider = document.getElementById('explodeSlider');
+  const explodeVal = document.getElementById('explodeVal');
+  const txtToggleExplode = document.getElementById('txtToggleExplode');
+  function setExplodePct(pct) {
+    state.explodeTarget = pct / 100;
+    explodeSlider.value = String(pct);
+    explodeVal.textContent = `${Math.round(pct)}%`;
+    txtToggleExplode.textContent = pct >= 50 ? 'Lắp ghép' : 'Tách rời';
+  }
+  explodeSlider.addEventListener('input', (e) => setExplodePct(Number(e.target.value)));
+  document.getElementById('btnToggleExplode').addEventListener('click', () => {
+    setExplodePct(state.explodeTarget >= 0.5 ? 0 : 100);
+  });
+
+  // Housing toggle & camera reset
+  document.getElementById('btnToggleHousing').addEventListener('click', (e) => {
+    state.showHousing = !state.showHousing;
+    e.currentTarget.classList.toggle('btn-active', state.showHousing);
+    document.getElementById('txtToggleHousing').textContent = state.showHousing ? 'Vỏ máy' : 'Đã ẩn vỏ';
+  });
+  document.getElementById('btnResetCam').addEventListener('click', () => {
+    state.targetYaw = 0.62; state.targetPitch = 0.36; state.targetDist = 6.8;
+  });
+
+  // Theme switcher
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    state.light = !state.light;
+    document.documentElement.setAttribute('data-theme', state.light ? 'light' : 'dark');
+    drawScope();
+  });
+
+  // Vector toggles
+  document.querySelectorAll('.chip-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.vec;
+      state.showVec[v] = !state.showVec[v];
+      btn.classList.toggle('on', state.showVec[v]);
+    });
+  });
+
+  // Physics parameter sliders
+  const bindSlider = (id, key, valId, fmt) => {
+    const el = document.getElementById(id);
+    const vel = document.getElementById(valId);
+    el.addEventListener('input', () => {
+      state[key] = Number(el.value);
+      vel.textContent = fmt(state[key]);
+    });
+  };
+  bindSlider('slU', 'U', 'valU', v => `${v.toFixed(1)} V`);
+  bindSlider('slB', 'B', 'valB', v => `${v.toFixed(2)} T`);
+  bindSlider('slLoad', 'load', 'valLoad', v => `${v.toFixed(2)} N·m`);
+  bindSlider('slR', 'R', 'valR', v => `${v.toFixed(1)} Ω`);
+
+  // Quick experiment buttons
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    state.stalled = false;
+    state.paused = false;
+    state.omega = 0;
+    state.Ep = 0;
+    document.getElementById('btnStall').classList.remove('btn-danger');
+    document.getElementById('txtStall').textContent = 'Giữ kẹt trục';
+    document.getElementById('btnPause').classList.remove('btn-active');
+    document.getElementById('txtPause').textContent = 'Tạm dừng';
+  });
+  document.getElementById('btnStall').addEventListener('click', (e) => {
+    state.stalled = !state.stalled;
+    if (state.stalled) state.paused = false;
+    e.currentTarget.classList.toggle('btn-danger', state.stalled);
+    document.getElementById('txtStall').textContent = state.stalled ? 'Thả kẹt trục' : 'Giữ kẹt trục';
+    document.getElementById('btnPause').classList.remove('btn-active');
+    document.getElementById('txtPause').textContent = 'Tạm dừng';
+  });
+  document.getElementById('btnSlow').addEventListener('click', (e) => {
+    state.slowMo = !state.slowMo;
+    e.currentTarget.classList.toggle('btn-active', state.slowMo);
+    document.getElementById('txtSlow').textContent = state.slowMo ? 'Đang 0.2×' : 'Quay chậm 0.2×';
+  });
+  document.getElementById('btnPause').addEventListener('click', (e) => {
+    state.paused = !state.paused;
+    e.currentTarget.classList.toggle('btn-active', state.paused);
+    document.getElementById('txtPause').textContent = state.paused ? 'Tiếp tục' : 'Tạm dừng';
+  });
+
+  // Main Animation Loop
+  let lastTs = performance.now();
+  let uiAcc = 0;
+  function tick(ts) {
+    const dt = Math.min(0.03, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    stepPhysics(dt);
+    renderFrame();
+    uiAcc += dt;
+    if (uiAcc >= 0.06) {
+      uiAcc = 0;
+      updateHUD();
+      if (document.getElementById('tab-controls').classList.contains('active')) {
+        drawScope();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  updateHUD();
+  drawScope();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
